@@ -153,13 +153,22 @@ public class ShopPlugin extends JavaPlugin implements Listener {
             }
             case "shop" -> shop.command(p, a);
             case "sell" -> shop.sell(p);
-            case "ah" -> market.auctions(p, 0);
-            case "order" -> market.orders(p, 0);
+            case "ah" -> {
+                if (a.length == 0) market.auctions(p, 0);
+                else if (a.length == 2 && a[0].equalsIgnoreCase("sell")) market.sellHand(p, number(a[1]));
+                else p.sendMessage("§eBenutzung: /ah oder /ah sell <preis>");
+            }
+            case "order" -> market.choose(p, 0);
         }
         return true;
     }
 
+    /** Versteht 500, 1k, 1.5k, 2m. -1 = ungueltig. */
     static long number(String s) {
-        try { return Math.min(MAX, Long.parseLong(s)); } catch (NumberFormatException e) { return -1; }
+        s = s.toLowerCase(Locale.ROOT).replace(',', '.');
+        long unit = s.endsWith("k") ? 1_000 : s.endsWith("m") ? 1_000_000 : 1;
+        if (unit > 1) s = s.substring(0, s.length() - 1);
+        if (!s.matches("\\d+(\\.\\d+)?")) return -1;
+        return Math.min(MAX, (long) (Double.parseDouble(s) * unit));
     }
 }

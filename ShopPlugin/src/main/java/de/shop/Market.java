@@ -67,7 +67,7 @@ class Market {
                     "§7Von: §f" + Bukkit.getOfflinePlayer(owner).getName(),
                     own ? "§cKlick: zurücknehmen" : "§eKlick: kaufen"), e -> {
                 if (own) finishAuction(p, k, item, 0, owner);
-                else confirm(p, item, price, () -> finishAuction(p, k, item, price, owner), () -> auctions(p, page));
+                else confirm(p, item, "§a§lKaufen", price, () -> finishAuction(p, k, item, price, owner), () -> auctions(p, page));
             });
         }));
         fill.forEach(Runnable::run);
@@ -92,12 +92,26 @@ class Market {
         p.openInventory(m[0].inv);
     }
 
-    private void confirm(Player p, ItemStack item, long price, Runnable buy, Runnable back) {
+    /** /ah sell <preis>: den Stapel in der Hand anbieten. */
+    void sellHand(Player p, long price) {
+        ItemStack item = p.getInventory().getItemInMainHand().clone();
+        if (item.getType().isAir()) { p.sendMessage("§cNimm zuerst ein Item in die Hand."); return; }
+        if (price <= 0 || price > 1_000_000_000L) { p.sendMessage("§cUngültiger Preis. Beispiel: /ah sell 500 oder /ah sell 1k"); return; }
+        p.getInventory().setItemInMainHand(null);
+        String k = "ah." + newId();
+        plugin.data.set(k + ".item", item);
+        plugin.data.set(k + ".price", price);
+        plugin.data.set(k + ".owner", p.getUniqueId().toString());
+        plugin.save();
+        p.sendMessage("§aIm Auktionshaus für " + plugin.fmt(price) + " angeboten.");
+    }
+
+    private void confirm(Player p, ItemStack item, String button, long price, Runnable buy, Runnable back) {
         Menu m = new Menu("§8Kauf bestätigen");
         boolean[] done = {false};
         m.set(22, item, null);
         m.set(45, Menu.icon(Material.ARROW, "§7Zurück"), e -> back.run());
-        m.set(49, Menu.icon(Material.EMERALD, "§a§lKaufen", "§7Preis: §a" + plugin.fmt(price)), e -> {
+        m.set(49, Menu.icon(Material.EMERALD, button, "§7Gesamt: §a" + plugin.fmt(price)), e -> {
             if (done[0]) return;
             done[0] = true;
             p.closeInventory();
@@ -142,23 +156,46 @@ class Market {
         }));
         fill.forEach(Runnable::run);
         m[0].set(48, Menu.icon(Material.CHEST, "§6Abholfach"), e -> collect(p, 0));
-        m[0].set(49, Menu.icon(Material.EMERALD, "§aNeuer Auftrag"), e -> pick(p, "§8Was suchst du?", chosen -> {
-            ItemStack item = chosen.asOne();
-            Menu.amount(p, "§8Anzahl", item, 1, 2304, false, n -> "§7Stück: §f" + n,
-                    count -> Menu.amount(p, "§8Preis pro Stück", item, 10, 1_000_000L, true,
-                            n -> "§7Gesamt: §a" + plugin.fmt(n * count), price -> {
-                                if (!plugin.pay(p, price * count)) return;
-                                String k = "order." + newId();
-                                plugin.data.set(k + ".item", item);
-                                plugin.data.set(k + ".price", price);
-                                plugin.data.set(k + ".left", (int) count);
-                                plugin.data.set(k + ".owner", p.getUniqueId().toString());
-                                plugin.save();
-                                p.sendMessage("§aAuftrag erstellt.");
-                            }, () -> orders(p, 0)),
-                    () -> orders(p, 0));
-        }, () -> orders(p, 0)));
+        m[0].set(49, Menu.icon(Material.EMERALD, "§aNeuer Auftrag"), e -> choose(p, 0));
         p.openInventory(m[0].inv);
+    }
+
+    /** Alle Items des Spiels zur Auswahl, oder ein Item aus dem eigenen Inventar anklicken. */
+    void choose(Player p, int page) {
+        List<Material> all = Arrays.stream(Material.values())
+                .filter(x -> !x.name().startsWith("LEGACY_") && x.isItem() && !x.isAir()).toList();
+        Menu m = new Menu("§8Was suchst du? Seite " + (page + 1));
+        for (int i = 0; i < 45 && page * 45 + i < all.size(); i++) {
+            Material mat = all.get(page * 45 + i);
+            m.set(i, new ItemStack(mat), e -> order(p, new ItemStack(mat)));
+        }
+        m.bottomBar();
+        if (page > 0) m.set(45, Menu.icon(Material.ARROW, "§7Vorherige Seite"), e -> choose(p, page - 1));
+        if ((page + 1) * 45 < all.size()) m.set(53, Menu.icon(Material.ARROW, "§7Nächste Seite"), e -> choose(p, page + 1));
+        m.set(49, Menu.icon(Material.CHEST, "§6Offene Aufträge ansehen / liefern"), e -> orders(p, 0));
+        m.ownClick = item -> order(p, item.asOne());
+        p.openInventory(m.inv);
+    }
+
+    private void order(Player p, ItemStack item) {
+        Menu.amount(p, "§8Anzahl", item, 1, 2304, false, n -> "§7Stück: §f" + n,
+                count -> Menu.amount(p, "§8Preis pro Stück", item, 10, 1_000_000L, true,
+                        n -> "§7Gesamt: §a" + plugin.fmt(n * count),
+                        price -> confirm(p, Menu.label(item, null, "§7Anzahl: §f" + count,
+                                        "§7Pro Stück: §a" + plugin.fmt(price)),
+                                "§a§lAuftrag bestätigen", price * count, () -> {
+                                    if (!plugin.pay(p, price * count)) return;
+                                    String k = "order." + newId();
+                                    plugin.data.set(k + ".item", item);
+                                    plugin.data.set(k + ".price", price);
+                                    plugin.data.set(k + ".left", (int) count);
+                                    plugin.data.set(k + ".owner", p.getUniqueId().toString());
+                                    plugin.save();
+                                    p.sendMessage("§aAuftrag erstellt.");
+                                    orders(p, 0);
+                                }, () -> orders(p, 0)),
+                        () -> orders(p, 0)),
+                () -> choose(p, 0));
     }
 
     private void deliver(Player p, String k, ItemStack item, long price, UUID owner) {
