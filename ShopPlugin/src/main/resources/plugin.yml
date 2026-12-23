@@ -1,0 +1,14 @@
+name: ShopPlugin
+version: '1.0'
+main: de.shop.ShopPlugin
+api-version: '26.1'
+commands:
+  shop: { description: Shop, usage: "/shop" }
+  sell: { description: Items verkaufen, usage: "/sell" }
+  ah: { description: Auktionshaus, usage: "/ah" }
+  order: { description: Kaufauftraege, usage: "/order" }
+  money: { description: Kontostand, usage: "/money" }
+  pay: { description: Geld senden, usage: "/pay <Spieler> <Betrag>" }
+  eco: { description: Geld verwalten, usage: "/eco <give|take|set> <Spieler> <Betrag>", permission: shop.admin }
+permissions:
+  shop.admin: { default: op }

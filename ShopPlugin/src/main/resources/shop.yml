@@ -1,0 +1,42 @@
+# buy = Kaufpreis pro Stueck, sell = Verkaufspreis (0 = nicht verkaufbar)
+pvp:
+- {material: DIAMOND_SWORD, buy: 500, sell: 100}
+- {material: DIAMOND_HELMET, buy: 600, sell: 120}
+- {material: DIAMOND_CHESTPLATE, buy: 1000, sell: 200}
+- {material: DIAMOND_LEGGINGS, buy: 850, sell: 170}
+- {material: DIAMOND_BOOTS, buy: 500, sell: 100}
+- {material: BOW, buy: 150, sell: 30}
+- {material: ARROW, buy: 5, sell: 1}
+- {material: SHIELD, buy: 80, sell: 15}
+- {material: GOLDEN_APPLE, buy: 100, sell: 25}
+- {material: ENDER_PEARL, buy: 60, sell: 12}
+- {material: TOTEM_OF_UNDYING, buy: 5000, sell: 1000}
+bloecke:
+- {material: STONE, buy: 5, sell: 1}
+- {material: COBBLESTONE, buy: 3, sell: 1}
+- {material: DIRT, buy: 2, sell: 0}
+- {material: GRASS_BLOCK, buy: 6, sell: 1}
+- {material: OAK_LOG, buy: 10, sell: 3}
+- {material: GLASS, buy: 8, sell: 2}
+- {material: SAND, buy: 6, sell: 1}
+- {material: WHITE_WOOL, buy: 10, sell: 2}
+- {material: BRICKS, buy: 12, sell: 3}
+- {material: OBSIDIAN, buy: 80, sell: 20}
+nether:
+- {material: NETHERRACK, buy: 3, sell: 1}
+- {material: SOUL_SAND, buy: 10, sell: 2}
+- {material: GLOWSTONE, buy: 25, sell: 6}
+- {material: QUARTZ, buy: 15, sell: 4}
+- {material: BLAZE_ROD, buy: 80, sell: 20}
+- {material: NETHER_WART, buy: 20, sell: 5}
+- {material: MAGMA_BLOCK, buy: 15, sell: 3}
+- {material: BASALT, buy: 8, sell: 2}
+- {material: NETHERITE_INGOT, buy: 10000, sell: 2000}
+end:
+- {material: END_STONE, buy: 10, sell: 2}
+- {material: PURPUR_BLOCK, buy: 20, sell: 5}
+- {material: END_ROD, buy: 30, sell: 7}
+- {material: CHORUS_FRUIT, buy: 15, sell: 4}
+- {material: SHULKER_SHELL, buy: 1500, sell: 300}
+- {material: ELYTRA, buy: 25000, sell: 5000}
+- {material: DRAGON_BREATH, buy: 200, sell: 50}
