@@ -1,20 +1,36 @@
 # buy = Kaufpreis pro Stueck, sell = Verkaufspreis (0 = nicht verkaufbar)
 pvp:
-- {material: DIAMOND_SWORD, buy: 500, sell: 100}
-- {material: DIAMOND_HELMET, buy: 600, sell: 120}
-- {material: DIAMOND_CHESTPLATE, buy: 1000, sell: 200}
-- {material: DIAMOND_LEGGINGS, buy: 850, sell: 170}
-- {material: DIAMOND_BOOTS, buy: 500, sell: 100}
+- {material: DIAMOND_HELMET, buy: 8000, sell: 1600, enchants: {protection: 4, unbreaking: 3, mending: 1}}
+- {material: DIAMOND_CHESTPLATE, buy: 12000, sell: 2400, enchants: {protection: 4, unbreaking: 3, mending: 1}}
+- {material: DIAMOND_LEGGINGS, buy: 10000, sell: 2000, enchants: {protection: 4, unbreaking: 3, mending: 1}}
+- {material: DIAMOND_BOOTS, buy: 7000, sell: 1400, enchants: {protection: 4, unbreaking: 3, mending: 1}}
+- {material: DIAMOND_SWORD, buy: 7000, sell: 1400, enchants: {sharpness: 5, unbreaking: 3, mending: 1}}
+- {material: DIAMOND_AXE, buy: 7000, sell: 1400, enchants: {sharpness: 5, unbreaking: 3, mending: 1}}
+- {material: DIAMOND_PICKAXE, buy: 6000, sell: 1200, enchants: {efficiency: 5, unbreaking: 3, mending: 1}}
 - {material: BOW, buy: 150, sell: 30}
 - {material: ARROW, buy: 5, sell: 1}
 - {material: SHIELD, buy: 80, sell: 15}
 - {material: GOLDEN_APPLE, buy: 100, sell: 25}
 - {material: ENDER_PEARL, buy: 60, sell: 12}
 - {material: TOTEM_OF_UNDYING, buy: 5000, sell: 1000}
+- {material: NETHERITE_HELMET, buy: 25000, sell: 5000, enchants: {protection: 4, unbreaking: 3, mending: 1}}
+- {material: NETHERITE_CHESTPLATE, buy: 32000, sell: 6400, enchants: {protection: 4, unbreaking: 3, mending: 1}}
+- {material: NETHERITE_LEGGINGS, buy: 29000, sell: 5800, enchants: {protection: 4, unbreaking: 3, mending: 1}}
+- {material: NETHERITE_BOOTS, buy: 23000, sell: 4600, enchants: {protection: 4, unbreaking: 3, mending: 1}}
+- {material: NETHERITE_SWORD, buy: 20000, sell: 4000, enchants: {sharpness: 5, unbreaking: 3, mending: 1}}
+- {material: NETHERITE_AXE, buy: 20000, sell: 4000, enchants: {sharpness: 5, unbreaking: 3, mending: 1}}
+- {material: NETHERITE_PICKAXE, buy: 18000, sell: 3600, enchants: {efficiency: 5, unbreaking: 3, mending: 1}}
+- {material: EXPERIENCE_BOTTLE, buy: 30, sell: 5}
+- {material: OBSIDIAN, buy: 80, sell: 20}
+- {material: WIND_CHARGE, buy: 40, sell: 8}
+- {material: GLOWSTONE, buy: 25, sell: 6}
 bloecke:
+- {material: BAMBOO, buy: 30, sell: 10}
+- {material: DRIED_KELP_BLOCK, buy: 1500, sell: 750}
+- {material: SEA_PICKLE, buy: 120, sell: 40}
 - {material: STONE, buy: 5, sell: 1}
 - {material: COBBLESTONE, buy: 3, sell: 1}
-- {material: DIRT, buy: 2, sell: 0}
+- {material: DIRT, buy: 2, sell: 1}
 - {material: GRASS_BLOCK, buy: 6, sell: 1}
 - {material: OAK_LOG, buy: 10, sell: 3}
 - {material: GLASS, buy: 8, sell: 2}
