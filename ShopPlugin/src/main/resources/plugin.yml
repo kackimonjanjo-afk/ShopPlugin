@@ -1,7 +1,7 @@
 name: ShopPlugin
 version: '1.0'
 main: de.shop.ShopPlugin
-api-version: '26.1'
+api-version: '1.21'
 commands:
   shop: { description: Shop, usage: "/shop" }
   sell: { description: Items verkaufen, usage: "/sell" }
