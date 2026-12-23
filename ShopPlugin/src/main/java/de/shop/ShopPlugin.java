@@ -112,7 +112,8 @@ public class ShopPlugin extends JavaPlugin implements Listener {
                 "§a⚔ §7Kills: §a" + p.getStatistic(Statistic.PLAYER_KILLS),
                 "§c☠ §7Deaths: §c" + p.getStatistic(Statistic.DEATHS),
                 "§b⌚ §7Playtime: §b" + (minutes / 60) + "h " + (minutes % 60) + "m",
-                line
+                line,
+                "§d" + getConfig().getString("server-ip", "ryzesmp.mcwhost.de")
         };
         for (int i = 0; i < lines.length; i++) {
             String key = ChatColor.values()[i] + "§r";
