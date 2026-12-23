@@ -1,0 +1,154 @@
+package de.shop;
+
+import org.bukkit.*;
+import org.bukkit.command.*;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
+import org.bukkit.event.*;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scoreboard.*;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.*;
+
+public class ShopPlugin extends JavaPlugin implements Listener {
+    static final long MAX = 1_000_000_000_000L;
+    YamlConfiguration data;
+    Shop shop;
+    Market market;
+
+    @Override
+    public void onEnable() {
+        saveDefaultConfig();
+        if (!new File(getDataFolder(), "shop.yml").exists()) saveResource("shop.yml", false);
+        data = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "data.yml"));
+        shop = new Shop(this);
+        market = new Market(this);
+        getServer().getPluginManager().registerEvents(this, this);
+        getServer().getPluginManager().registerEvents(new Menu.Events(this), this);
+        getServer().getScheduler().runTaskTimer(this, () -> Bukkit.getOnlinePlayers().forEach(this::board), 20, 20);
+    }
+
+    @Override
+    public void onDisable() {
+        // Offene Menues schliessen, damit Items aus /sell zurueckgegeben werden
+        for (Player p : Bukkit.getOnlinePlayers())
+            if (p.getOpenInventory().getTopInventory().getHolder() instanceof Menu) p.closeInventory();
+        save();
+    }
+
+    void save() {
+        try { data.save(new File(getDataFolder(), "data.yml")); }
+        catch (IOException e) { getLogger().severe("data.yml konnte nicht gespeichert werden: " + e); }
+    }
+
+    // ---------- Waehrung ----------
+    long money(UUID id) { return data.getLong("money." + id, getConfig().getLong("startgeld")); }
+    void setMoney(UUID id, long v) { data.set("money." + id, Math.max(0, Math.min(MAX, v))); save(); }
+    void add(UUID id, long v) { setMoney(id, money(id) + v); }
+    boolean pay(Player p, long v) {
+        if (v < 0 || money(p.getUniqueId()) < v) { p.sendMessage("§cDu hast nicht genug Geld!"); return false; }
+        add(p.getUniqueId(), -v);
+        return true;
+    }
+    String fmt(long v) { return String.format(Locale.GERMANY, "%,d ", v) + getConfig().getString("waehrung"); }
+
+    // ---------- Items ----------
+    static void give(Player p, ItemStack item, int amount) {
+        while (amount > 0) {
+            ItemStack s = item.clone();
+            s.setAmount(Math.min(amount, s.getMaxStackSize()));
+            amount -= s.getAmount();
+            p.getInventory().addItem(s).values().forEach(r -> p.getWorld().dropItem(p.getLocation(), r));
+        }
+    }
+
+    // ---------- Scoreboard ----------
+    /** Farbverlauf von Lila nach Tuerkis, fett. */
+    private static String gradient(String text) {
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < text.length(); i++) {
+            double f = text.length() < 2 ? 0 : (double) i / (text.length() - 1);
+            String hex = String.format("%02x%02x%02x", (int) (168 - 168 * f), (int) (85 + 144 * f), (int) (247 + 8 * f));
+            out.append("§x");
+            for (char c : hex.toCharArray()) out.append('§').append(c);
+            out.append("§l").append(text.charAt(i));
+        }
+        return out.toString();
+    }
+
+    private void board(Player p) {
+        String name = getConfig().getString("server-name", "Ryze SMP");
+        Scoreboard b = p.getScoreboard();
+        Objective o = b.getObjective("shop");
+        if (o == null) {
+            b = Bukkit.getScoreboardManager().getNewScoreboard();
+            o = b.registerNewObjective("shop", Criteria.DUMMY, gradient(name));
+            o.setDisplaySlot(DisplaySlot.SIDEBAR);
+            o.numberFormat(io.papermc.paper.scoreboard.numbers.NumberFormat.blank()); // rote Zahlen ausblenden
+            p.setScoreboard(b);
+        }
+        long minutes = p.getStatistic(Statistic.PLAY_ONE_MINUTE) / 1200; // Statistik zaehlt Ticks
+        String line = "§8§m                      ";
+        String[] lines = {
+                line,
+                "§d§l│ §f" + p.getName(),
+                " ",
+                "§6⛃ §7Geld: §e" + fmt(money(p.getUniqueId())),
+                "§a⚔ §7Kills: §a" + p.getStatistic(Statistic.PLAYER_KILLS),
+                "§c☠ §7Deaths: §c" + p.getStatistic(Statistic.DEATHS),
+                "§b⌚ §7Playtime: §b" + (minutes / 60) + "h " + (minutes % 60) + "m",
+                line
+        };
+        for (int i = 0; i < lines.length; i++) {
+            String key = ChatColor.values()[i] + "§r";
+            Team t = b.getTeam("l" + i);
+            if (t == null) { t = b.registerNewTeam("l" + i); t.addEntry(key); o.getScore(key).setScore(lines.length - i); }
+            t.setPrefix(lines[i]);
+        }
+    }
+
+    @EventHandler
+    public void join(PlayerJoinEvent e) { board(e.getPlayer()); }
+
+    // ---------- Befehle ----------
+    @Override
+    public boolean onCommand(CommandSender sender, Command cmd, String label, String[] a) {
+        String c = cmd.getName();
+        if (c.equals("eco")) {
+            Player t = a.length == 3 ? Bukkit.getPlayerExact(a[1]) : null;
+            long v = a.length == 3 ? number(a[2]) : -1;
+            if (t == null || v < 0 || !List.of("give", "take", "set").contains(a[0])) return false;
+            if (a[0].equals("set")) setMoney(t.getUniqueId(), v);
+            else add(t.getUniqueId(), a[0].equals("give") ? v : -v);
+            sender.sendMessage("§aNeuer Kontostand: " + fmt(money(t.getUniqueId())));
+            return true;
+        }
+        if (!(sender instanceof Player p)) return true;
+        switch (c) {
+            case "money" -> p.sendMessage("§7Kontostand: §a" + fmt(money(p.getUniqueId())));
+            case "pay" -> {
+                Player t = a.length == 2 ? Bukkit.getPlayerExact(a[0]) : null;
+                long v = a.length == 2 ? number(a[1]) : -1;
+                if (t == null || t == p || v <= 0) return false;
+                if (pay(p, v)) {
+                    add(t.getUniqueId(), v);
+                    p.sendMessage("§aDu hast " + fmt(v) + " gesendet.");
+                    t.sendMessage("§a" + p.getName() + " hat dir " + fmt(v) + " gesendet.");
+                }
+            }
+            case "shop" -> shop.command(p, a);
+            case "sell" -> shop.sell(p);
+            case "ah" -> market.auctions(p, 0);
+            case "order" -> market.orders(p, 0);
+        }
+        return true;
+    }
+
+    static long number(String s) {
+        try { return Math.min(MAX, Long.parseLong(s)); } catch (NumberFormatException e) { return -1; }
+    }
+}
