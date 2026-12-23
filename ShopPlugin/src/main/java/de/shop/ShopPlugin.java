@@ -54,7 +54,16 @@ public class ShopPlugin extends JavaPlugin implements Listener {
         add(p.getUniqueId(), -v);
         return true;
     }
-    String fmt(long v) { return String.format(Locale.GERMANY, "%,d ", v) + getConfig().getString("waehrung"); }
+    String fmt(long v) {
+        String cur = getConfig().getString("waehrung", "$");
+        long unit = v >= 1_000_000_000 ? 1_000_000_000 : v >= 1_000_000 ? 1_000_000 : v >= 1_000 ? 1_000 : 1;
+        String suffix = unit == 1_000_000_000 ? "B" : unit == 1_000_000 ? "M" : unit == 1_000 ? "k" : "";
+        // abrunden, damit nie mehr angezeigt wird als man hat
+        String n = java.math.BigDecimal.valueOf(v)
+                .divide(java.math.BigDecimal.valueOf(unit), 2, java.math.RoundingMode.DOWN)
+                .stripTrailingZeros().toPlainString() + suffix;
+        return cur.length() == 1 ? cur + n : n + " " + cur;
+    }
 
     // ---------- Items ----------
     static void give(Player p, ItemStack item, int amount) {

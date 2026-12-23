@@ -24,7 +24,14 @@ class Shop {
     private static ItemStack item(Map<?, ?> e) {
         if (e.get("item") instanceof ItemStack s) return s.clone();
         Material m = Material.matchMaterial(String.valueOf(e.get("material")));
-        return m == null || !m.isItem() || m.isAir() ? null : new ItemStack(m);
+        if (m == null || !m.isItem() || m.isAir()) return null;
+        ItemStack s = new ItemStack(m);
+        if (e.get("enchants") instanceof Map<?, ?> enchants)
+            enchants.forEach((name, level) -> {
+                var ench = org.bukkit.Registry.ENCHANTMENT.get(org.bukkit.NamespacedKey.minecraft(String.valueOf(name)));
+                if (ench != null && level instanceof Number n) s.addUnsafeEnchantment(ench, n.intValue());
+            });
+        return s;
     }
 
     private static long price(Map<?, ?> e, String key) {
@@ -83,7 +90,6 @@ class Shop {
             if (item == null) continue;
             long buy = price(entry, "buy");
             m.set(i, Menu.label(item, null, "§7Kaufen: §a" + plugin.fmt(buy),
-                    "§7Verkaufen: §6" + plugin.fmt(price(entry, "sell")),
                     edit ? "§cShift+Rechtsklick: entfernen" : "§eKlick zum Kaufen"), e -> {
                 if (edit) {
                     if (!e.isShiftClick() || !e.isRightClick()) return;
@@ -112,7 +118,8 @@ class Shop {
         for (String cat : CATS)
             for (Map<?, ?> e : entries(cat))
                 if (s.isSimilar(item(e))) return price(e, "sell");
-        return 0;
+        // Alle anderen Items ohne Besonderheiten (keine Verzauberung, Name, Schaden, Inhalt)
+        return s.hasItemMeta() ? 0 : plugin.getConfig().getLong("standard-verkaufspreis", 1);
     }
 
     void sell(Player p) {
