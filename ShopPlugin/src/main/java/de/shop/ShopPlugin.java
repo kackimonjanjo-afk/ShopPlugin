@@ -19,13 +19,16 @@ public class ShopPlugin extends JavaPlugin implements Listener {
     YamlConfiguration data;
     Shop shop;
     Market market;
+    Worth worth;
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
         if (!new File(getDataFolder(), "shop.yml").exists()) saveResource("shop.yml", false);
+        if (!new File(getDataFolder(), "worth.yml").exists()) saveResource("worth.yml", false);
         data = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "data.yml"));
         shop = new Shop(this);
+        worth = new Worth(this);
         market = new Market(this);
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(new Menu.Events(this), this);
@@ -55,14 +58,13 @@ public class ShopPlugin extends JavaPlugin implements Listener {
         return true;
     }
     String fmt(long v) {
-        String cur = getConfig().getString("waehrung", "$");
         long unit = v >= 1_000_000_000 ? 1_000_000_000 : v >= 1_000_000 ? 1_000_000 : v >= 1_000 ? 1_000 : 1;
         String suffix = unit == 1_000_000_000 ? "B" : unit == 1_000_000 ? "M" : unit == 1_000 ? "k" : "";
         // abrunden, damit nie mehr angezeigt wird als man hat
         String n = java.math.BigDecimal.valueOf(v)
                 .divide(java.math.BigDecimal.valueOf(unit), 2, java.math.RoundingMode.DOWN)
                 .stripTrailingZeros().toPlainString() + suffix;
-        return cur.length() == 1 ? cur + n : n + " " + cur;
+        return "$" + n;
     }
 
     // ---------- Items ----------
@@ -106,7 +108,7 @@ public class ShopPlugin extends JavaPlugin implements Listener {
                 line,
                 "§d§l│ §f" + p.getName(),
                 " ",
-                "§6⛃ §7Geld: §e" + fmt(money(p.getUniqueId())),
+                "§6◆ §7Geld: §e" + fmt(money(p.getUniqueId())),
                 "§a⚔ §7Kills: §a" + p.getStatistic(Statistic.PLAYER_KILLS),
                 "§c☠ §7Deaths: §c" + p.getStatistic(Statistic.DEATHS),
                 "§b⌚ §7Playtime: §b" + (minutes / 60) + "h " + (minutes % 60) + "m",

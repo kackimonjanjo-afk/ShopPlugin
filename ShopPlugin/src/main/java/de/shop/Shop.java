@@ -47,7 +47,7 @@ class Shop {
         if (a.length == 0) { main(p); return; }
         if (!p.hasPermission("shop.admin")) { p.sendMessage("§cKeine Rechte."); return; }
         if (a[0].equals("reload")) {
-            load(); plugin.reloadConfig(); p.sendMessage("§aNeu geladen.");
+            load(); plugin.reloadConfig(); plugin.worth.load(); p.sendMessage("§aNeu geladen.");
         } else if (a[0].equals("add") && a.length == 4 && List.of(CATS).contains(a[1])) {
             ItemStack hand = p.getInventory().getItemInMainHand().clone();
             long buy = ShopPlugin.number(a[2]), sell = ShopPlugin.number(a[3]);
@@ -114,12 +114,27 @@ class Shop {
         p.openInventory(m.inv);
     }
 
+    /** Verkaufspreis eines unveraenderten Shop-Materials, 0 = nicht im Shop. */
+    long shopSell(Material m) {
+        for (String cat : CATS)
+            for (Map<?, ?> e : entries(cat))
+                if (new ItemStack(m).isSimilar(item(e))) return price(e, "sell");
+        return 0;
+    }
+
     private long sellPrice(ItemStack s) {
         for (String cat : CATS)
             for (Map<?, ?> e : entries(cat))
                 if (s.isSimilar(item(e))) return price(e, "sell");
-        // Alle anderen Items ohne Besonderheiten (keine Verzauberung, Name, Schaden, Inhalt)
-        return s.hasItemMeta() ? 0 : plugin.getConfig().getLong("standard-verkaufspreis", 1);
+        return filled(s) ? 0 : plugin.worth.get(s.getType());
+    }
+
+    /** Volle Shulkerkisten und Buendel nicht verkaufen, sonst ist der Inhalt weg. */
+    private static boolean filled(ItemStack s) {
+        var meta = s.getItemMeta();
+        if (meta instanceof org.bukkit.inventory.meta.BundleMeta b && b.hasItems()) return true;
+        return meta instanceof org.bukkit.inventory.meta.BlockStateMeta m
+                && m.getBlockState() instanceof org.bukkit.block.Container c && !c.getInventory().isEmpty();
     }
 
     void sell(Player p) {
