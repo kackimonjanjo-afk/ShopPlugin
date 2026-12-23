@@ -10,7 +10,8 @@ jobs:
           distribution: temurin
           java-version: '25'
       - run: mvn -B package
+        working-directory: ShopPlugin
       - uses: actions/upload-artifact@v4
         with:
           name: ShopPlugin
-          path: target/ShopPlugin-1.0.jar
+          path: ShopPlugin/target/ShopPlugin-1.0.jar
