@@ -101,14 +101,27 @@ public class ShopPlugin extends JavaPlugin implements Listener {
         return "-";
     }
 
-    /** Rang aus LuckPerms: Prefix, sonst Gruppenname. "-" wenn LuckPerms fehlt. */
+    /** Rang aus LuckPerms: Prefix, sonst Gruppenname. Per Reflection, damit die pom.xml LuckPerms nicht braucht. */
     private String rank(Player p) {
-        if (!getServer().getPluginManager().isPluginEnabled("LuckPerms")) return "-";
-        var lp = net.luckperms.api.LuckPermsProvider.get().getPlayerAdapter(Player.class);
-        String prefix = lp.getMetaData(p).getPrefix();
-        if (prefix != null && !prefix.isBlank()) return ChatColor.translateAlternateColorCodes('&', prefix.strip());
-        String group = lp.getUser(p).getPrimaryGroup();
-        return group.substring(0, 1).toUpperCase(Locale.ROOT) + group.substring(1);
+        var plugin = getServer().getPluginManager().getPlugin("LuckPerms");
+        if (plugin == null || !plugin.isEnabled()) return "-";
+        try {
+            ClassLoader cl = plugin.getClass().getClassLoader();
+            Object lp = cl.loadClass("net.luckperms.api.LuckPermsProvider").getMethod("get").invoke(null);
+            Object adapter = cl.loadClass("net.luckperms.api.LuckPerms")
+                    .getMethod("getPlayerAdapter", Class.class).invoke(lp, Player.class);
+            Class<?> type = cl.loadClass("net.luckperms.api.platform.PlayerAdapter");
+            Object meta = type.getMethod("getMetaData", Object.class).invoke(adapter, p);
+            String prefix = (String) cl.loadClass("net.luckperms.api.cacheddata.CachedMetaData")
+                    .getMethod("getPrefix").invoke(meta);
+            if (prefix != null && !prefix.isBlank()) return ChatColor.translateAlternateColorCodes('&', prefix.strip());
+            Object user = type.getMethod("getUser", Object.class).invoke(adapter, p);
+            String group = (String) cl.loadClass("net.luckperms.api.model.user.User")
+                    .getMethod("getPrimaryGroup").invoke(user);
+            return group.substring(0, 1).toUpperCase(Locale.ROOT) + group.substring(1);
+        } catch (ReflectiveOperationException e) {
+            return "-";
+        }
     }
 
     private void board(Player p) {
