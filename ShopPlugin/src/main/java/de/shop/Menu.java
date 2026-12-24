@@ -49,15 +49,23 @@ class Menu implements InventoryHolder {
     /** Mengen-/Preisauswahl mit Emerald unten in der Mitte. */
     static void amount(Player p, String title, ItemStack item, long start, long max, boolean big,
                        LongFunction<String> info, LongConsumer confirm, Runnable back) {
+        amount(p, title, item, start, max, big, info, confirm, back, false);
+    }
+
+    /** stay = true: nach dem Bestaetigen offen bleiben (Shop). */
+    static void amount(Player p, String title, ItemStack item, long start, long max, boolean big,
+                       LongFunction<String> info, LongConsumer confirm, Runnable back, boolean stay) {
         Menu m = new Menu(title);
         long[] value = {Math.min(start, max)};
         boolean[] done = {false};
         Runnable draw = () -> {
             m.set(13, label(item, null, "§7Ausgewählt: §f" + value[0], info.apply(value[0])), null);
             m.set(49, icon(Material.EMERALD, "§a§lBestätigen", "§7Ausgewählt: §f" + value[0], info.apply(value[0])), e -> {
-                if (done[0]) return;
-                done[0] = true;
-                p.closeInventory();
+                if (!stay) {
+                    if (done[0]) return;
+                    done[0] = true;
+                    p.closeInventory();
+                }
                 confirm.accept(value[0]);
             });
         };

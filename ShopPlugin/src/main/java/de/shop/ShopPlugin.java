@@ -30,6 +30,7 @@ public class ShopPlugin extends JavaPlugin implements Listener {
         shop = new Shop(this);
         worth = new Worth(this);
         market = new Market(this);
+        getServer().getPluginManager().registerEvents(market, this);
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(new Menu.Events(this), this);
         getServer().getScheduler().runTaskTimer(this, () -> Bukkit.getOnlinePlayers().forEach(this::board), 20, 20);
@@ -124,7 +125,10 @@ public class ShopPlugin extends JavaPlugin implements Listener {
     }
 
     @EventHandler
-    public void join(PlayerJoinEvent e) { board(e.getPlayer()); }
+    public void join(PlayerJoinEvent e) { UUID id = e.getPlayer().getUniqueId();
+        if (!data.contains("money." + id)) setMoney(id, money(id)); // fuer /baltop merken
+        board(e.getPlayer());
+    }
 
     // ---------- Befehle ----------
     @Override
@@ -141,7 +145,20 @@ public class ShopPlugin extends JavaPlugin implements Listener {
         }
         if (!(sender instanceof Player p)) return true;
         switch (c) {
-            case "money" -> p.sendMessage("§7Kontostand: §a" + fmt(money(p.getUniqueId())));
+            case "money" -> {
+                OfflinePlayer t = a.length == 0 ? p : Bukkit.getOfflinePlayerIfCached(a[0]);
+                if (t == null) p.sendMessage("§cSpieler nicht gefunden.");
+                else p.sendMessage("§7Kontostand von §f" + t.getName() + "§7: §a" + fmt(money(t.getUniqueId())));
+            }
+            case "baltop" -> baltop(p);
+            case "worth" -> {
+                ItemStack hand = p.getInventory().getItemInMainHand();
+                if (hand.getType().isAir()) p.sendMessage("§cNimm ein Item in die Hand.");
+                else {
+                    long one = shop.sellPrice(hand);
+                    p.sendMessage("§7Wert: §a" + fmt(one) + " §7pro Stück, ganzer Stapel §a" + fmt(one * hand.getAmount()));
+                }
+            }
             case "pay" -> {
                 Player t = a.length == 2 ? Bukkit.getPlayerExact(a[0]) : null;
                 long v = a.length == 2 ? number(a[1]) : -1;
@@ -159,9 +176,27 @@ public class ShopPlugin extends JavaPlugin implements Listener {
                 else if (a.length == 2 && a[0].equalsIgnoreCase("sell")) market.sellHand(p, number(a[1]));
                 else p.sendMessage("§eBenutzung: /ah oder /ah sell <preis>");
             }
-            case "order" -> market.choose(p, 0);
+            case "order" -> market.orders(p, 0);
         }
         return true;
+    }
+
+    /** Die 45 reichsten Spieler als Koepfe. */
+    private void baltop(Player p) {
+        var section = data.getConfigurationSection("money");
+        List<String> ids = section == null ? new ArrayList<>() : new ArrayList<>(section.getKeys(false));
+        ids.sort(Comparator.comparingLong((String id) -> data.getLong("money." + id)).reversed());
+        Menu m = new Menu("§8Top Kontostände");
+        for (int i = 0; i < Math.min(45, ids.size()); i++) {
+            OfflinePlayer t = Bukkit.getOfflinePlayer(UUID.fromString(ids.get(i)));
+            ItemStack head = new ItemStack(Material.PLAYER_HEAD);
+            var meta = (org.bukkit.inventory.meta.SkullMeta) head.getItemMeta();
+            meta.setOwningPlayer(t);
+            head.setItemMeta(meta);
+            m.set(i, Menu.label(head, "§d#" + (i + 1) + " §f" + t.getName(),
+                    "§7Geld: §a" + fmt(data.getLong("money." + ids.get(i)))), null);
+        }
+        p.openInventory(m.inv);
     }
 
     /** Versteht 500, 1k, 1.5k, 2m. -1 = ungueltig. */

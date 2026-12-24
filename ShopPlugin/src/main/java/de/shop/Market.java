@@ -4,13 +4,20 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.AsyncPlayerChatEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.*;
 
 /** Auktionshaus und Kaufauftraege. */
-class Market {
+class Market implements Listener {
+    private final Set<UUID> searching = ConcurrentHashMap.newKeySet();
     private final ShopPlugin plugin;
     Market(ShopPlugin plugin) { this.plugin = plugin; }
 
@@ -156,23 +163,49 @@ class Market {
         }));
         fill.forEach(Runnable::run);
         m[0].set(48, Menu.icon(Material.CHEST, "§6Abholfach"), e -> collect(p, 0));
-        m[0].set(49, Menu.icon(Material.EMERALD, "§aNeuer Auftrag"), e -> choose(p, 0));
+        m[0].set(49, Menu.icon(Material.OAK_SIGN, "§aItem suchen (neuer Auftrag)"), e -> ask(p));
         p.openInventory(m[0].inv);
     }
 
-    /** Alle Items des Spiels zur Auswahl, oder ein Item aus dem eigenen Inventar anklicken. */
-    void choose(Player p, int page) {
-        List<Material> all = Arrays.stream(Material.values())
-                .filter(x -> !x.name().startsWith("LEGACY_") && x.isItem() && !x.isAir()).toList();
-        Menu m = new Menu("§8Was suchst du? Seite " + (page + 1));
-        for (int i = 0; i < 45 && page * 45 + i < all.size(); i++) {
-            Material mat = all.get(page * 45 + i);
+    /** Spieler tippt den Item-Namen in den Chat. */
+    private void ask(Player p) {
+        p.closeInventory();
+        searching.add(p.getUniqueId());
+        p.sendMessage("§d§lOrder: §7Schreib den Item-Namen in den Chat (englisch, z. B. §fdiamond§7 oder §foak log§7).");
+        p.sendMessage("§7Zum Abbrechen schreib §cabbrechen§7.");
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void chat(AsyncPlayerChatEvent e) {
+        Player p = e.getPlayer();
+        if (!searching.remove(p.getUniqueId())) return;
+        e.setCancelled(true); // Eingabe nicht im Chat anzeigen
+        String text = e.getMessage().trim().toLowerCase(Locale.ROOT).replace(' ', '_');
+        // Chat laeuft nebenher, Menues nur im Haupt-Thread oeffnen
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (text.equals("abbrechen")) orders(p, 0);
+            else results(p, text);
+        });
+    }
+
+    @EventHandler
+    public void quit(PlayerQuitEvent e) { searching.remove(e.getPlayer().getUniqueId()); }
+
+    private void results(Player p, String text) {
+        List<Material> found = Arrays.stream(Material.values())
+                .filter(x -> !x.name().startsWith("LEGACY_") && x.isItem() && !x.isAir()
+                        && x.name().toLowerCase(Locale.ROOT).contains(text))
+                .sorted(Comparator.comparingInt(x -> x.name().length()))
+                .limit(45).toList();
+        Menu m = new Menu("§8Suche: " + (text.length() > 20 ? text.substring(0, 20) : text));
+        for (int i = 0; i < found.size(); i++) {
+            Material mat = found.get(i);
             m.set(i, new ItemStack(mat), e -> order(p, new ItemStack(mat)));
         }
+        if (found.isEmpty()) m.set(22, Menu.icon(Material.BARRIER, "§cNichts gefunden"), null);
         m.bottomBar();
-        if (page > 0) m.set(45, Menu.icon(Material.ARROW, "§7Vorherige Seite"), e -> choose(p, page - 1));
-        if ((page + 1) * 45 < all.size()) m.set(53, Menu.icon(Material.ARROW, "§7Nächste Seite"), e -> choose(p, page + 1));
-        m.set(49, Menu.icon(Material.CHEST, "§6Offene Aufträge ansehen / liefern"), e -> orders(p, 0));
+        m.set(45, Menu.icon(Material.ARROW, "§7Zurück"), e -> orders(p, 0));
+        m.set(49, Menu.icon(Material.OAK_SIGN, "§eNeu suchen"), e -> ask(p));
         m.ownClick = item -> order(p, item.asOne());
         p.openInventory(m.inv);
     }
@@ -195,7 +228,7 @@ class Market {
                                     orders(p, 0);
                                 }, () -> orders(p, 0)),
                         () -> orders(p, 0)),
-                () -> choose(p, 0));
+                () -> orders(p, 0));
     }
 
     private void deliver(Player p, String k, ItemStack item, long price, UUID owner) {
