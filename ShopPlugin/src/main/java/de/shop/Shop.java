@@ -145,7 +145,7 @@ class Shop {
                                 ShopPlugin.give(p, item, (int) n);
                                 p.sendMessage("§a" + n + "x für " + plugin.fmt(n * buy) + " gekauft.");
                             },
-                            () -> category(p, cat, false, page));
+                            () -> category(p, cat, false, page), true);
                 }
             });
         }
