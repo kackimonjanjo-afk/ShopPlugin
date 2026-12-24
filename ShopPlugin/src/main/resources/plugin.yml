@@ -2,6 +2,7 @@ name: ShopPlugin
 version: '1.0'
 main: de.shop.ShopPlugin
 api-version: '1.21'
+softdepend: [LuckPerms]
 commands:
   shop: { description: Shop, usage: "/shop" }
   sell: { description: Items verkaufen, usage: "/sell" }
