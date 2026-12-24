@@ -101,6 +101,16 @@ public class ShopPlugin extends JavaPlugin implements Listener {
         return "-";
     }
 
+    /** Rang aus LuckPerms: Prefix, sonst Gruppenname. "-" wenn LuckPerms fehlt. */
+    private String rank(Player p) {
+        if (!getServer().getPluginManager().isPluginEnabled("LuckPerms")) return "-";
+        var lp = net.luckperms.api.LuckPermsProvider.get().getPlayerAdapter(Player.class);
+        String prefix = lp.getMetaData(p).getPrefix();
+        if (prefix != null && !prefix.isBlank()) return ChatColor.translateAlternateColorCodes('&', prefix.strip());
+        String group = lp.getUser(p).getPrimaryGroup();
+        return group.substring(0, 1).toUpperCase(Locale.ROOT) + group.substring(1);
+    }
+
     private void board(Player p) {
         String name = getConfig().getString("server-name", "Ryze SMP");
         Scoreboard b = p.getScoreboard();
@@ -117,6 +127,7 @@ public class ShopPlugin extends JavaPlugin implements Listener {
         String[] lines = {
                 line,
                 "§d§l│ §f" + p.getName(),
+                "§d§l│ §7Rang: §f" + rank(p),
                 " ",
                 "§6◆ §7Geld: §e" + fmt(money(p.getUniqueId())),
                 "§d✦ §7Ryze: §d" + ryze(p.getUniqueId()),
