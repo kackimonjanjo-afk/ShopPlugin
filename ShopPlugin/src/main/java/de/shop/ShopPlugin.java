@@ -130,6 +130,21 @@ public class ShopPlugin extends JavaPlugin implements Listener {
         board(e.getPlayer());
     }
 
+    /** Unsere Geld-Befehle haben Vorrang vor Skript, Essentials usw. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void override(org.bukkit.event.player.PlayerCommandPreprocessEvent e) {
+        String[] parts = e.getMessage().substring(1).split(" ", 2);
+        String own = switch (parts[0].toLowerCase(Locale.ROOT)) {
+            case "bal", "balance", "money" -> "money";
+            case "baltop", "balancetop" -> "baltop";
+            case "pay" -> "pay";
+            case "sell" -> "sell";
+            case "worth" -> "worth";
+            default -> null;
+        };
+        if (own != null) e.setMessage("/shopplugin:" + own + (parts.length > 1 ? " " + parts[1] : ""));
+    }
+
     // ---------- Befehle ----------
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] a) {
