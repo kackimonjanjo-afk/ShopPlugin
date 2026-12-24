@@ -7,7 +7,9 @@ commands:
   sell: { description: Items verkaufen, usage: "/sell" }
   ah: { description: Auktionshaus, usage: "/ah" }
   order: { description: Kaufauftraege, usage: "/order" }
-  money: { description: Kontostand, usage: "/money" }
+  money: { description: Kontostand, usage: "/bal [Spieler]", aliases: [bal, balance] }
+  baltop: { description: Reichste Spieler, usage: "/baltop", aliases: [balancetop] }
+  worth: { description: Wert des Items, usage: "/worth" }
   pay: { description: Geld senden, usage: "/pay <Spieler> <Betrag>" }
   eco: { description: Geld verwalten, usage: "/eco <give|take|set> <Spieler> <Betrag>", permission: shop.admin }
 permissions:
