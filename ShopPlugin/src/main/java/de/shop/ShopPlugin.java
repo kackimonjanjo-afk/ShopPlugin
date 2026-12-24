@@ -92,6 +92,15 @@ public class ShopPlugin extends JavaPlugin implements Listener {
         return out.toString();
     }
 
+    /** Ryze Shards aus dem Plugin RyzeShards, "-" wenn es nicht laeuft. */
+    @SuppressWarnings("unchecked")
+    private String ryze(UUID id) {
+        var plugin = getServer().getPluginManager().getPlugin("RyzeShards");
+        if (plugin != null && plugin.isEnabled() && plugin instanceof java.util.function.ToLongFunction<?> f)
+            return String.valueOf(((java.util.function.ToLongFunction<UUID>) f).applyAsLong(id));
+        return "-";
+    }
+
     private void board(Player p) {
         String name = getConfig().getString("server-name", "Ryze SMP");
         Scoreboard b = p.getScoreboard();
@@ -110,6 +119,7 @@ public class ShopPlugin extends JavaPlugin implements Listener {
                 "§d§l│ §f" + p.getName(),
                 " ",
                 "§6◆ §7Geld: §e" + fmt(money(p.getUniqueId())),
+                "§d✦ §7Ryze: §d" + ryze(p.getUniqueId()),
                 "§a⚔ §7Kills: §a" + p.getStatistic(Statistic.PLAYER_KILLS),
                 "§c☠ §7Deaths: §c" + p.getStatistic(Statistic.DEATHS),
                 "§b⌚ §7Playtime: §b" + (minutes / 60) + "h " + (minutes % 60) + "m",
