@@ -89,12 +89,20 @@ class Shop {
             "POWERED_RAIL", "DETECTOR_RAIL", "ACTIVATOR_RAIL", "MINECART", "HOPPER_MINECART", "LECTERN", "IRON_DOOR",
             "IRON_TRAPDOOR", "CRAFTER", "COPPER_BULB", "LIGHTNING_ROD", "SCULK_SENSOR", "CALIBRATED_SCULK_SENSOR");
 
+    /** Keine Baubloecke: Erzbloecke, Funktions-, Pflanzen- und Farmbloecke. */
+    private static final String NOT_BUILDING = "(RAW_)?(COAL|IRON|COPPER|GOLD|LAPIS|DIAMOND|EMERALD|NETHERITE)_BLOCK"
+            + "|WAXED_COPPER_BLOCK|GILDED_BLACKSTONE|RESPAWN_ANCHOR|LODESTONE"
+            + "|CRAFTING_TABLE|CARTOGRAPHY_TABLE|FLETCHING_TABLE|SMITHING_TABLE|ENCHANTING_TABLE"
+            + "|FURNACE|BLAST_FURNACE|SMOKER|STONECUTTER|GRINDSTONE|LOOM|COMPOSTER|BREWING_STAND|CAULDRON"
+            + "|(CHIPPED_|DAMAGED_)?ANVIL|JUKEBOX|BELL|.*CHEST|.*_GOLEM_STATUE|.*_SHELF"
+            + "|BAMBOO|DRIED_KELP_BLOCK|CACTUS|MELON|PUMPKIN|SPONGE|WET_SPONGE|TURTLE_EGG|SNIFFER_EGG|DRIED_GHAST";
+
     /** Baubloecke, ohne Erze und Kreativ-Items. */
     private static boolean building(Material m) {
         String n = m.name();
         if (n.startsWith("LEGACY_") || !m.isItem() || !m.isBlock()) return false;
         if (!m.isSolid() && !n.endsWith("_CARPET")) return false;
-        return !REDSTONE.contains(n) && !n.matches(".*(_ORE|SHULKER_BOX|_HEAD|_SKULL|_SIGN|_BANNER|COMMAND_BLOCK)$")
+        return !REDSTONE.contains(n) && !n.matches(NOT_BUILDING) && !n.matches(".*(_ORE|SHULKER_BOX|_HEAD|_SKULL|_SIGN|_BANNER|COMMAND_BLOCK)$")
                 && !n.matches("(STRUCTURE|TEST|INFESTED|SUSPICIOUS)_.*")
                 && !List.of("BEDROCK", "BARRIER", "JIGSAW", "END_PORTAL_FRAME", "REINFORCED_DEEPSLATE",
                 "BUDDING_AMETHYST", "SPAWNER", "TRIAL_SPAWNER", "VAULT", "PETRIFIED_OAK_SLAB", "ANCIENT_DEBRIS",
