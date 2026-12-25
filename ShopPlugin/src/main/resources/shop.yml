@@ -1,12 +1,12 @@
 # buy = Kaufpreis pro Stueck, sell = Verkaufspreis (0 = nicht verkaufbar)
 pvp:
-- {material: DIAMOND_HELMET, buy: 8000, sell: 1600, enchants: {protection: 4, unbreaking: 3, mending: 1}}
-- {material: DIAMOND_CHESTPLATE, buy: 12000, sell: 2400, enchants: {protection: 4, unbreaking: 3, mending: 1}}
-- {material: DIAMOND_LEGGINGS, buy: 10000, sell: 2000, enchants: {protection: 4, unbreaking: 3, mending: 1}}
-- {material: DIAMOND_BOOTS, buy: 7000, sell: 1400, enchants: {protection: 4, unbreaking: 3, mending: 1}}
-- {material: DIAMOND_SWORD, buy: 7000, sell: 1400, enchants: {sharpness: 5, unbreaking: 3, mending: 1}}
-- {material: DIAMOND_AXE, buy: 7000, sell: 1400, enchants: {sharpness: 5, unbreaking: 3, mending: 1}}
-- {material: DIAMOND_PICKAXE, buy: 6000, sell: 1200, enchants: {efficiency: 5, unbreaking: 3, mending: 1}}
+- {material: DIAMOND_HELMET, buy: 50000, sell: 1600, enchants: {protection: 4, unbreaking: 3, mending: 1}}
+- {material: DIAMOND_CHESTPLATE, buy: 50000, sell: 2400, enchants: {protection: 4, unbreaking: 3, mending: 1}}
+- {material: DIAMOND_LEGGINGS, buy: 50000, sell: 2000, enchants: {protection: 4, unbreaking: 3, mending: 1}}
+- {material: DIAMOND_BOOTS, buy: 50000, sell: 1400, enchants: {protection: 4, unbreaking: 3, mending: 1}}
+- {material: DIAMOND_SWORD, buy: 30000, sell: 1400, enchants: {sharpness: 5, unbreaking: 3, mending: 1}}
+- {material: DIAMOND_AXE, buy: 30000, sell: 1400, enchants: {efficiency: 5, fortune: 3, unbreaking: 3, mending: 1}}
+- {material: DIAMOND_PICKAXE, buy: 30000, sell: 1200, enchants: {efficiency: 5, fortune: 3, unbreaking: 3, mending: 1}}
 - {material: BOW, buy: 150, sell: 30}
 - {material: ARROW, buy: 5, sell: 1}
 - {material: SHIELD, buy: 80, sell: 15}
@@ -24,10 +24,8 @@ pvp:
 - {material: OBSIDIAN, buy: 80, sell: 20}
 - {material: WIND_CHARGE, buy: 40, sell: 8}
 - {material: GLOWSTONE, buy: 25, sell: 6}
+- {material: BREEZE_ROD, buy: 275, sell: 55}
 bloecke:
-- {material: BAMBOO, buy: 30, sell: 10}
-- {material: DRIED_KELP_BLOCK, buy: 1500, sell: 750}
-- {material: SEA_PICKLE, buy: 120, sell: 40}
 - {material: STONE, buy: 5, sell: 1}
 - {material: COBBLESTONE, buy: 3, sell: 1}
 - {material: DIRT, buy: 2, sell: 1}
